@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "astrazoey.lenientstacksize.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+      "ItemStackSizeMixin",
+      "PowderSnowBucketMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
