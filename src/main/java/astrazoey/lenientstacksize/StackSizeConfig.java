@@ -162,6 +162,7 @@ public class StackSizeConfig {
         config.itemStackSizes.put("minecraft:music_disc_precipice", 64);
         config.itemStackSizes.put("minecraft:music_disc_lava_chicken", 64);
         config.itemStackSizes.put("minecraft:music_disc_tears", 64);
+        config.itemStackSizes.put("minecraft:music_disc_bounce", 64);
 
         // Banners
         config.itemStackSizes.put("minecraft:white_banner", 64);

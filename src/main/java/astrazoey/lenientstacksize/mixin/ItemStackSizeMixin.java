@@ -1,23 +1,26 @@
 package astrazoey.lenientstacksize.mixin;
 
 import astrazoey.lenientstacksize.LenientStackSize;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemInstance;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(ItemStack.class)
-public class ItemStackSizeMixin {
+@Mixin(ItemInstance.class)
+public interface ItemStackSizeMixin {
     
-    @Inject(method = "getMaxCount", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getMaxStackSize", at = @At("RETURN"), cancellable = true)
     private void modifyMaxCount(CallbackInfoReturnable<Integer> cir) {
         if (LenientStackSize.getConfig() != null) {
-            ItemStack thisItem = (ItemStack) (Object) this;
-            Identifier itemId = Registries.ITEM.getId(thisItem.getItem());
+            if (!((Object) this instanceof ItemStack thisItem)) {
+                return;
+            }
+
+            Identifier itemId = BuiltInRegistries.ITEM.getKey(thisItem.getItem());
             if (itemId != null) {
                 Integer customStackSize = LenientStackSize.getConfig().getStackSize(itemId.toString());
                 if (customStackSize != null && customStackSize > 0) {
