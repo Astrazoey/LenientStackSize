@@ -1,8 +1,8 @@
 package astrazoey.lenientstacksize;
 
+import astrazoey.lenientstacksize.platform.Services;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,31 +12,34 @@ import java.util.Map;
 
 public class StackSizeConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("lenient-stack-size.json");
-    
+
+    private static Path getConfigPath() {
+        return Services.PLATFORM.getConfigDirectory().resolve("lenient_stack_size.json");
+    }
+
     private Map<String, Integer> itemStackSizes = new HashMap<>();
-    
+
     public static StackSizeConfig load() {
-        if (Files.exists(CONFIG_PATH)) {
+        Path configPath = getConfigPath();
+        if (Files.exists(configPath)) {
             try {
-                String json = Files.readString(CONFIG_PATH);
+                String json = Files.readString(configPath);
                 return GSON.fromJson(json, StackSizeConfig.class);
             } catch (IOException e) {
-                LenientStackSize.LOGGER.error("Failed to load config, using defaults", e);
+                Constants.LOG.error("Failed to load config, using defaults", e);
                 return createDefault();
             }
         } else {
             return createDefault();
         }
     }
-    
+
     private static StackSizeConfig createDefault() {
         StackSizeConfig config = new StackSizeConfig();
-        
+
         // Misc
         config.itemStackSizes.put("minecraft:ender_pearl", 64);
         config.itemStackSizes.put("minecraft:snowball", 64);
-
         config.itemStackSizes.put("minecraft:honey_bottle", 16);
         config.itemStackSizes.put("minecraft:armor_stand", 64);
         config.itemStackSizes.put("minecraft:cake", 64);
@@ -45,6 +48,7 @@ public class StackSizeConfig {
         config.itemStackSizes.put("minecraft:egg", 64);
         config.itemStackSizes.put("minecraft:brown_egg", 64);
         config.itemStackSizes.put("minecraft:blue_egg", 64);
+
         // Minecarts
         config.itemStackSizes.put("minecraft:minecart", 64);
         config.itemStackSizes.put("minecraft:furnace_minecart", 16);
@@ -81,7 +85,7 @@ public class StackSizeConfig {
         config.itemStackSizes.put("minecraft:green_bed", 64);
         config.itemStackSizes.put("minecraft:red_bed", 64);
         config.itemStackSizes.put("minecraft:black_bed", 64);
-        
+
         // Signs
         config.itemStackSizes.put("minecraft:oak_sign", 64);
         config.itemStackSizes.put("minecraft:spruce_sign", 64);
@@ -121,7 +125,7 @@ public class StackSizeConfig {
         config.itemStackSizes.put("minecraft:cherry_boat", 64);
         config.itemStackSizes.put("minecraft:pale_oak_boat", 64);
         config.itemStackSizes.put("minecraft:bamboo_raft", 64);
-        
+
         // Chest Boats
         config.itemStackSizes.put("minecraft:oak_chest_boat", 64);
         config.itemStackSizes.put("minecraft:spruce_chest_boat", 64);
@@ -133,7 +137,7 @@ public class StackSizeConfig {
         config.itemStackSizes.put("minecraft:cherry_chest_boat", 64);
         config.itemStackSizes.put("minecraft:pale_oak_chest_boat", 64);
         config.itemStackSizes.put("minecraft:bamboo_chest_raft", 64);
-        
+
         // Stews
         config.itemStackSizes.put("minecraft:mushroom_stew", 16);
         config.itemStackSizes.put("minecraft:rabbit_stew", 16);
@@ -181,26 +185,27 @@ public class StackSizeConfig {
         config.itemStackSizes.put("minecraft:green_banner", 64);
         config.itemStackSizes.put("minecraft:red_banner", 64);
         config.itemStackSizes.put("minecraft:black_banner", 64);
-        
+
         // Save the default config
         config.save();
         return config;
     }
-    
+
     public void save() {
+        Path configPath = getConfigPath();
         try {
-            Files.createDirectories(CONFIG_PATH.getParent());
-            Files.writeString(CONFIG_PATH, GSON.toJson(this));
-            LenientStackSize.LOGGER.info("Config saved to {}", CONFIG_PATH);
+            Files.createDirectories(configPath.getParent());
+            Files.writeString(configPath, GSON.toJson(this));
+            Constants.LOG.info("Config saved to {}", configPath);
         } catch (IOException e) {
-            LenientStackSize.LOGGER.error("Failed to save config", e);
+            Constants.LOG.error("Failed to save config", e);
         }
     }
-    
+
     public Integer getStackSize(String itemId) {
         return itemStackSizes.get(itemId);
     }
-    
+
     public Map<String, Integer> getItemStackSizes() {
         return itemStackSizes;
     }
